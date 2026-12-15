@@ -1,0 +1,6 @@
+Telugu OCR data
+
+tel.traineddata is from the Tesseract OCR tessdata_best project:
+https://github.com/tesseract-ocr/tessdata_best
+
+The trained data is distributed under the Apache License, Version 2.0.

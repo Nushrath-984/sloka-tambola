@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <title>Gnanapradayini Slokabhyasa Vedika - Tambola</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- title, centred at the top -->
+  <header class="top">
+    <div class="brand">
+      <img src="../assets/logo.png" class="brand-logo" alt="Logo">
+      <div class="brand-text">
+        <h1>జ్ఞానప్రదాయినీ శ్లోకాభ్యాస వేదిక</h1>
+        <p>Gnanapradayini Slokabhyasa Vedika</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- left menu -->
+    <aside class="side" id="side">
+      <button class="nav-i on" data-view="create"><span class="ic">✨</span>Create</button>
+      <button class="nav-i" data-view="history"><span class="ic">🕘</span>History</button>
+      
+    </aside>
+
+    <div class="content">
+      <!-- ================= CREATE ================= -->
+      <section class="view on" id="view-create">
+        <nav class="stepper" id="stepper" aria-label="Steps"></nav>
+
+        <main id="stage">
+          <!-- STEP 1: UPLOAD FILES + TITLE -->
+          <section class="pane active" data-step="0">
+            <h2>Upload your files</h2>
+            <p class="lead">Add your files, then type a title for your tickets.</p>
+            <div id="drop" class="drop">
+              <div class="drop-icon">📜</div>
+              <p><b>Drag &amp; drop</b> your files here</p>
+              <p class="or">or</p>
+              <button id="upload" class="btn">Choose files…</button>
+              <p class="hint">Text-based PDFs are fastest. Scanned PDFs use offline Telugu OCR and may need review. Add another source if fewer than 100 usable words are found.</p>
+            </div>
+            <div id="readProgress" class="read-progress hidden" role="status" aria-live="polite">
+              <span id="readProgressText">Preparing files…</span>
+              <progress id="readProgressBar" max="100" value="0" aria-label="File reading progress"></progress>
+            </div>
+            <ul id="files" class="files"></ul>
+            <p id="summary" class="summary">No files added yet.</p>
+
+            <div id="recentBox" class="recent hidden">
+              <div class="recent-head"><h3>🕘 Files you used before</h3><button id="seeAll" class="link">See all in History →</button></div>
+              <div id="recent" class="recent-grid"></div>
+            </div>
+
+            <div class="titlebox">
+              <h3>🏷 Ticket title</h3>
+              <div class="title-wrap">
+                <input id="title" class="title-edit" type="text" spellcheck="false" autocomplete="off" placeholder="Type the title in English — it shows in Telugu" aria-label="Ticket title">
+                <span class="pen">✎</span>
+                <div id="tSug" class="tsug hidden"></div>
+              </div>
+              <div class="t-tools">
+                <button id="tMode" class="sw on" type="button">తెలుగు typing: ON</button>
+                <span class="fine">Type in English letters and see Telugu. Pick a suggestion with a click, or press Enter.</span>
+              </div>
+              <div class="t-ideas"><span>Suggested titles:</span><div id="tIdeas" class="tideas"></div></div>
+            </div>
+          </section>
+
+          <!-- STEP 2: WORD SHEET -->
+          <section class="pane" data-step="1">
+            <h2>Word sheet</h2>
+            <p class="lead">Review these words and edit any that do not match your source.</p>
+            <div class="ws-bar">
+              <span id="wsTitle" class="ws-title"></span>
+              <span id="wsVer" class="badge"></span>
+              <span class="grow"></span>
+              <button id="wsCheck" class="btn ghost small">🔍 Quick check</button>
+              
+              <button id="wsPdf" class="btn small">⬇ Word sheet (PDF)</button> 
+            </div>
+            <div id="wsBanner" class="ws-banner"></div>
+            <div id="wsIssues" class="ws-issues"></div>
+            <div id="wsGrid" class="ws-grid"></div>
+            <p class="fine">Tap a word to mark it as wrong · ✎ edits its spelling</p>
+
+            <div class="ws-fix">
+              <h3>✏️ Correct or replace words</h3>
+              <p class="fine">Enter one change per line: <b>12 = శ్రీరామ</b> to correct a word, or <b>replace 25</b> to choose a different source word. Common filler and single-letter fragments are filtered; more specific source words are prioritized. You can also edit any word with its pencil button.</p>
+              <textarea id="fixText" rows="2" placeholder="12 = శ్రీరామ&#10;replace 25"></textarea>
+              <div class="ws-fixbtns">
+                <button id="fixApply" class="btn">Apply corrections</button>
+                <span id="fixMsg" class="fine"></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- STEP 3: TEMPLATE -->
+          <section class="pane" data-step="2">
+            <h2>Choose a ticket template</h2>
+            <p class="lead">Pick a ready-made template, make your own, or upload an image to copy its style.</p>
+            <div id="tplGrid" class="tpls"></div>
+            <input id="tplFile" type="file" accept="image/*" class="hidden">
+
+            <div id="tplEd" class="tpl-ed hidden">
+              <h3 id="edHead">Create your own template</h3>
+              <div class="ed-grid">
+                <div class="ed-fields">
+                  <label>Template name <input id="edName" type="text" maxlength="30" placeholder="My template"></label>
+                  <div class="ed-colors">
+                    <label>Main colour <input id="edMain" type="color"></label>
+                    <label>Border <input id="edBorder" type="color"></label>
+                    <label>Ticket paper <input id="edBg" type="color"></label>
+                    <label>Text <input id="edText" type="color"></label>
+                  </div>
+                  <div class="ed-row">
+                    <label>Corners <select id="edRadius"><option value="1mm">Square</option><option value="4mm">Soft</option><option value="7mm">Round</option></select></label>
+                    <label class="chk"><input id="edBand" type="checkbox"> Coloured title band</label>
+                  </div>
+                  <div class="ed-img">
+                    <button id="edImgBtn" class="btn ghost small" type="button">🖼 Upload an image</button>
+                    <label id="edImgUse" class="chk hidden"><input id="edUseImg" type="checkbox" checked> Use the image as the ticket background</label>
+                    <button id="edImgX" class="link hidden" type="button">Remove image</button>
+                  </div>
+                </div>
+                <div class="ed-prev"><div id="edLive" class="tk-root ed-scale"></div></div>
+              </div>
+              <div class="ed-btns">
+                <button id="edSave" class="btn">Save template</button>
+                <button id="edCancel" class="btn ghost">Cancel</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- STEP 4: TICKETS PREVIEW -->
+          <section class="pane" data-step="3">
+            <h2>Tickets preview</h2>
+            <p class="lead">Choose how many tickets you need and the ticket code.</p>
+            <div class="studio">
+              <div id="live" class="tk-root live-scale"></div>
+              <div class="dock">
+                <div class="dock-i">
+                  <span class="dock-l">🎟 Number of tickets</span>
+                  <div class="count-row">
+  
+                    <span class="num">
+                      <button id="cMinus" aria-label="Fewer">−</button>
+                      <input id="count" type="number" min="1" max="5000" value="200">
+                      <button id="cPlus" aria-label="More">+</button>
+                    </span>
+                  </div>
+                </div>
+                <div class="dock-i">
+                  <span class="dock-l">🏷 Ticket code</span>
+                  <input id="prefix" class="pill" type="text" maxlength="8">
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- STEP 5: DOWNLOAD -->
+          <section class="pane" data-step="4">
+            <h2 id="dlTitle">Your tickets are ready 🎉</h2>
+            <p id="status" class="status"></p>
+            <div id="result" class="hidden">
+              <div class="stats" id="stats"></div>
+              <div class="tiles">
+                <button id="pdfTickets" class="tile"><span class="ti">🖨️</span><b>Tickets (PDF)</b><small>Print-ready · 2 per page</small></button>
+                <button id="xlsx" class="tile alt2"><span class="ti">📊</span><b>Tickets (Excel)</b><small>Tickets, words and details</small></button>
+              </div>
+              <p id="exportMsg" class="status"></p>
+              <h3>Preview</h3>
+              <div id="preview" class="preview tk-root"></div>
+            </div>
+          </section>
+        </main>
+
+        <footer class="nav">
+          <button id="back" class="btn ghost">← Back</button>
+          <span id="navHint"></span>
+          <button id="next" class="btn">Next →</button>
+        </footer>
+      </section>
+
+      <!-- ================= HISTORY ================= -->
+      <section class="view" id="view-history">
+        <div class="scroll"><div class="wrap">
+          <h2>History</h2>
+          <p class="lead">Every file you upload and every set of tickets and word sheet you create is kept here. View them, download them again, or make a new set of words.</p>
+          <div class="tabs">
+            <button class="tab on" data-tab="games">🎟 Tickets &amp; word sheets <i id="gCount">0</i></button>
+            <button class="tab" data-tab="sources">📜 Uploaded files <i id="sCount">0</i></button>
+          </div>
+          <input id="hSearch" class="search" type="search" placeholder="Search by title or file name…">
+          <div id="hGames"></div>
+          <div id="hSources" class="hidden"></div>
+        </div></div>
+        <div id="useBar" class="usebar hidden"><span id="useTxt"></span><button id="useSel" class="btn">Start with selected files →</button></div>
+      </section>
+
+     
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+
+  <script src="core/tambola.js"></script>
+  <script src="core/translit.js"></script>
+  <script src="core/telugu-input.js"></script>
+  <script src="core/render.js"></script>
+  <script src="app.js"></script>
+  <script src="end-buttons.js"></script>
+</body>
+</html>

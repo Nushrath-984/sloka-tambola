@@ -1,0 +1,56 @@
+{
+  "name": "sloka-tambola",
+  "version": "1.0.2",
+  "description": "Gnanapradayini Slokabhyasa Vedika - Spiritual Tambola Ticket Generator",
+  "main": "main.js",
+  "author": "Gnanapradayini Slokabhyasa Vedika",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/core.test.js && node test/title.test.js",
+    "dist": "electron-builder"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.80",
+    "exceljs": "^4.4.0",
+    "mammoth": "^1.13.0",
+    "pdf-parse": "1.1.1",
+    "pdfjs-dist": "^4.10.38",
+    "tesseract.js": "^6.0.1"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "org.gnanapradayini.tambola",
+    "productName": "Sloka Tambola",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/logo.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.education",
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "Sloka-Tambola-${version}-mac-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "Sloka Tambola ${version}"
+    }
+  }
+}
