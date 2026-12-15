@@ -1,0 +1,71 @@
+# Builds the Mac app (.dmg) on GitHub's free Mac computers. Run it from the "Actions" tab: Build Mac app -> Run workflow.
+name: Build Mac app
+
+on:
+  workflow_dispatch:
+
+jobs:
+  mac:
+    name: Mac ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64            # Macs with an M1, M2, M3 or M4 chip
+            runner: macos-latest
+          - arch: x64              # older Macs with an Intel processor
+            runner: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Prepare package.json for the Mac build
+        run: |
+          node -e "
+            const fs = require('fs');
+            const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            if (p.build) delete p.build.electronDist;   // Windows-only shortcut; the Mac build downloads its own Electron
+            fs.writeFileSync('package.json', JSON.stringify(p, null, 2));
+          "
+
+      - name: Install
+        run: |
+          npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+          node -e "require('@napi-rs/canvas')" || (rm -rf node_modules package-lock.json && npm install --no-audit --no-fund)
+
+      - name: Make the Mac icon from assets/logo.png
+        run: |
+          mkdir -p build
+          node - <<'JS'
+          const fs = require('fs');
+          const { createCanvas, loadImage } = require('@napi-rs/canvas');
+          (async () => {
+            const img = await loadImage(fs.readFileSync('assets/logo.png'));
+            const size = 1024, pad = 80, box = size - 2 * pad, r = Math.min(box / img.width, box / img.height);
+            const c = createCanvas(size, size), g = c.getContext('2d');
+            g.drawImage(img, (size - img.width * r) / 2, (size - img.height * r) / 2, img.width * r, img.height * r);
+            fs.writeFileSync('build/icon.png', c.toBuffer('image/png'));
+            console.log('icon written', img.width + 'x' + img.height, '->', size);
+          })();
+          JS
+
+      - name: Build the .dmg
+        run: npx electron-builder --mac dmg --${{ matrix.arch }} --publish never
+
+      - name: Check the app is signed (ad-hoc)
+        run: |
+          APP="$(find dist -maxdepth 3 -name '*.app' | head -n 1)"
+          echo "App: $APP"
+          codesign -dv "$APP" 2>&1 | head -n 12
+          codesign --verify --deep --verbose=2 "$APP"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sloka-Tambola-mac-${{ matrix.arch }}
+          path: dist/*.dmg
+          if-no-files-found: error
